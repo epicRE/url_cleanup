@@ -45,7 +45,7 @@
         // 3️⃣ write the result to the clipboard
         await navigator.clipboard.writeText(cleaned);
     
-        statusEl.textContent = `✅ Copied: "${rawText}" → "${cleaned}"`;
+        statusEl.textContent = `✅ Cleaned and copied to clipboard: "${rawText}" → "${cleaned}"`;
       } catch (err) {
         // Use this status to debug permission issues vs. other errors
         statusEl.textContent = `❌ Error: ${err.message}`; 
