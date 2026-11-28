@@ -1,34 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>GitHub Pages – URL “?” Cleaner</title>
-
-    <!-- --------------------------------------------------------------
-         JavaScript that removes the query string (including the leading ?)
-         -------------------------------------------------------------- -->
-    <script>
-        // Run as soon as the page is fully loaded
-        window.addEventListener('load', function () {
-            const url = new URL(location.href);          // parse current address
-
-            if (url.search) {                           // there *is* a query part?
-                window.location.replace(url.pathname);  // replace with just the path
-            }
-        });
-    </script>
+  <meta charset="UTF-8">
+  <title>GitHub Pages – Clipboard “?” remover</title>
+  <style>
+    body {font-family: Arial, sans-serif; padding: 2rem;}
+    button {padding: .5rem 1rem; font-size: 1rem;}
+    #status {margin-top:.5rem; color:#555;}
+  </style>
 </head>
 
-<body style="font-family:Arial,sans-serif; padding:2rem;">
-    <h1>GitHub Pages – “?” Remover Demo</h1>
-    <p>Open this page, click any link that has a query string (e.g. <code>&amp;foo=bar&amp;</code>),
-       and notice the address bar shows only the path part.</p>
+<body>
+  <h1>Clipboard “?” remover demo</h1>
+  <p>Copy any URL that contains a query string (e.g. <code>&amp;foo=bar&amp;</code>) into the clipboard
+     and press the button below.</p>
+  <button id="cleanBtn">Clean URL from clipboard</button>
 
-    <!-- Example navigation links -->
-    <a href="https://example.com/page?foo=123&bar=xyz">Go to another page (demo)</a>
-    <a href="#anchor">Jump to an anchor</a>   <!-- no ? → nothing changes -->
+  <div id="status"></div>
 
-    <!-- Simple “anchor” just for illustration -->
-    <section id="anchor"><h2>Target of the anchor link</h2></section>
+  <!-- --------------------------------------------------------------
+       JavaScript – runs on every HTTPS page (GitHub Pages is HTTPS)
+       -------------------------------------------------------------- -->
+  <script>
+    const btn = document.getElementById('cleanBtn');
+    const statusEl = document.getElementById('status');
+
+    async function cleanUrl() {
+      try {
+        // 1️⃣ read whatever the user has already copied
+        const rawText = await navigator.clipboard.readText();
+
+        if (rawText === '') {
+          throw new Error('Clipboard is empty');
+        }
+
+        // ------------------------------------------------------------
+        // 2️⃣ If the text looks like a URL, remove the query string.
+        //    Otherwise we just copy it back unchanged.
+        // ------------------------------------------------------------
+        const cleaned = rawText.replace(/^[^?]*\?.*$/, '$1');   // keep only part before first '?'
+
+        // 3️⃣ write the result to the clipboard
+        await navigator.clipboard.writeText(cleaned);
+
+        statusEl.textContent = `✅ Copied: ${rawText} → ${cleaned}`;
+      } catch (err) {
+        // Clipboard API can reject for many reasons:
+        //   – read/write not supported
+        //   – cross‑origin restrictions (only same‑origin URLs)
+        //   – user never interacted with the page before using the clipboard
+        statusEl.textContent = `❌ ${err.message}`;
+      }
+    }
+
+    btn.addEventListener('click', cleanUrl);
+  </script>
 </body>
 </html>
