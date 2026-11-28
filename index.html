@@ -24,35 +24,34 @@
   <script>
     const btn = document.getElementById('cleanBtn');
     const statusEl = document.getElementById('status');
-
+    
     async function cleanUrl() {
       try {
         // 1️⃣ read whatever the user has already copied
         const rawText = await navigator.clipboard.readText();
-
+    
         if (rawText === '') {
           throw new Error('Clipboard is empty');
         }
-
+    
         // ------------------------------------------------------------
-        // 2️⃣ If the text looks like a URL, remove the query string.
-        //    Otherwise we just copy it back unchanged.
+        // 2️⃣ FIX APPLIED HERE: Added parentheses around the base URL 
+        // to capture it into Group 1, which we keep ($1).
+        // Matches: (Base URL before ?) followed by (? and everything after)
+        const cleaned = rawText.replace(/^([^?]*)\?.*$/, '$1'); 
+        // Note: If the regex doesn't match (i.e., no '?'), it returns the original string, which is also correct.
         // ------------------------------------------------------------
-        const cleaned = rawText.replace(/^[^?]*\?.*$/, '$1');   // keep only part before first '?'
-
+    
         // 3️⃣ write the result to the clipboard
         await navigator.clipboard.writeText(cleaned);
-
-        statusEl.textContent = `✅ Copied: ${rawText} → ${cleaned}`;
+    
+        statusEl.textContent = `✅ Copied: "${rawText}" → "${cleaned}"`;
       } catch (err) {
-        // Clipboard API can reject for many reasons:
-        //   – read/write not supported
-        //   – cross‑origin restrictions (only same‑origin URLs)
-        //   – user never interacted with the page before using the clipboard
-        statusEl.textContent = `❌ ${err.message}`;
+        // Use this status to debug permission issues vs. other errors
+        statusEl.textContent = `❌ Error: ${err.message}`; 
       }
     }
-
+    
     btn.addEventListener('click', cleanUrl);
   </script>
 </body>
