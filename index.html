@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GitHub Pages – URL “?” Cleaner</title>
+
+    <!-- --------------------------------------------------------------
+         JavaScript that removes the query string (including the leading ?)
+         -------------------------------------------------------------- -->
+    <script>
+        // Run as soon as the page is fully loaded
+        window.addEventListener('load', function () {
+            const url = new URL(location.href);          // parse current address
+
+            if (url.search) {                           // there *is* a query part?
+                window.location.replace(url.pathname);  // replace with just the path
+            }
+        });
+    </script>
+</head>
+
+<body style="font-family:Arial,sans-serif; padding:2rem;">
+    <h1>GitHub Pages – “?” Remover Demo</h1>
+    <p>Open this page, click any link that has a query string (e.g. <code>&amp;foo=bar&amp;</code>),
+       and notice the address bar shows only the path part.</p>
+
+    <!-- Example navigation links -->
+    <a href="https://example.com/page?foo=123&bar=xyz">Go to another page (demo)</a>
+    <a href="#anchor">Jump to an anchor</a>   <!-- no ? → nothing changes -->
+
+    <!-- Simple “anchor” just for illustration -->
+    <section id="anchor"><h2>Target of the anchor link</h2></section>
+</body>
+</html>
